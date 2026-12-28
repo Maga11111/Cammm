@@ -10,6 +10,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Prepare Project Files
+        run: |
+          if [ ! -f "settings.gradle.kts" ]; then
+            ZIP_FILE=$(ls -1 *.zip 2>/dev/null | head -n 1)
+            if [ -z "$ZIP_FILE" ]; then
+              echo "Ошибка: в корне репозитория нет ни settings.gradle.kts, ни .zip архива!"
+              ls -la
+              exit 1
+            fi
+            echo "Распаковка: $ZIP_FILE"
+            unzip -o "$ZIP_FILE" -x ".github/*" -d .
+          fi
+
       - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
